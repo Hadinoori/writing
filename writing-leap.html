@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing Leap Pro</title>
+<meta name="description" content="A professional English writing and listening trainer with Dictogloss, Smart Sentence Dissection, and AI-powered TTS.">
+<meta name="theme-color" content="#b5813a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Writing Leap">
+<!-- PWA Manifest (inline data URI — no server needed) -->
+<link rel="manifest" id="pwa-manifest">
+<!-- Apple touch icon (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23b5813a'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' font-family='serif'%3E✍%3C/text%3E%3C/svg%3E">
+<!-- DOMPurify removed: all user content now escaped via escapeHTML() before innerHTML injection -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" crossorigin>
+<style>
+:root {
+  --bg:      #f5f2ed;
+  --bg2:     #ffffff;
+  --bg3:     #edeae4;
+  --bg4:     #e4e0d8;
+  --border:  #ddd9d0;
+  --border2: #c8c3b8;
+  --text:    #1c1917;
+  --text2:   #57534e;
+  --text3:   #a8a29e;
+  --ink:     #2d2926;
+  --gold:    #b5813a;
+  --gold2:   #8c6229;
+  --green:   #4a7c5a;
+  --blue:    #3d6b8c;
+  --red:     #8c3d3d;
+  --mono:    'DM Mono', monospace;
+  --sans:    'DM Sans', sans-serif;
+  --serif:   'Lora', serif;
+  --r:       10px;
+  --rlg:     16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  background: rgba(245,242,237,0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 54px;
+}
+.nav-brand {
+  font-family: var(--serif); font-size: 17px; font-weight: 700;
+  color: var(--gold); letter-spacing: 0.01em;
+}
+.nav-right { display: flex; gap: 10px; align-items: center; }
+.btn-settings {
+  background: none; border: 1px solid var(--border2); color: var(--text2);
+  padding: 5px 13px; border-radius: 20px; font-size: 12px;
+  font-weight: 600; cursor: pointer; font-family: var(--sans);
+  transition: all 0.2s;
+}
+.btn-settings:hover { background: var(--bg3); color: var(--text); }
+.btn-install {
+  background: var(--green); color: white; border: none;
+  padding: 5px 13px; border-radius: 20px; font-size: 12px;
+  font-weight: 700; cursor: pointer; font-family: var(--sans);
+  transition: all 0.2s;
+}
+.btn-install:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* ── Layout ── */
+.main-wrap { max-width: 920px; margin: 0 auto; padding: 80px 32px 60px; }
+.section-gap { margin-top: 56px; padding-top: 56px; border-top: 1px solid var(--border); }
+
+.section-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-family: var(--serif); font-size: 26px; font-weight: 700;
+  color: var(--ink); margin-bottom: 24px; line-height: 1.3;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rlg); overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px; background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.card-header-title { font-size: 13px; font-weight: 700; color: var(--text); }
+
+/* ── Text List ── */
+.text-list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 13px 22px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.15s;
+}
+.text-list-item:last-child { border-bottom: none; }
+.text-list-item:hover { background: var(--bg); }
+.text-list-item.active {
+  background: rgba(74,124,90,0.06);
+  border-left: 4px solid var(--green);
+}
+.text-item-info { flex:1; min-width:0; padding-right:16px; }
+.text-item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.text-item-title { font-size: 13px; font-weight: 700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.level-badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 1px 7px; border-radius: 10px; white-space: nowrap; flex-shrink: 0;
+}
+.level-a { background: rgba(74,124,90,0.12); color: var(--green); }
+.level-b { background: rgba(61,107,140,0.12); color: var(--blue); }
+.level-c { background: rgba(140,61,61,0.12); color: var(--red); }
+.text-item-preview { font-size: 11px; color: var(--text3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.text-item-meta { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.done-badge { font-size: 16px; }
+.btn-icon {
+  width: 30px; height: 30px; display:flex; align-items:center; justify-content:center;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--bg2);
+  cursor: pointer; font-size: 14px; transition: all 0.2s;
+}
+.btn-icon:hover { background: var(--bg3); border-color: var(--border2); }
+
+/* ── Add Form ── */
+.text-add-form { display:none; padding: 20px 22px; border-top: 1px solid var(--border); background: #fafaf8; }
+.form-row { display:flex; gap:10px; margin-bottom:10px; }
+.form-row > * { flex:1; }
+
+/* ── Tabs ── */
+.tabs { display:flex; border-bottom: 1px solid var(--border); background: var(--bg3); }
+.tab {
+  flex:1; padding: 13px 8px; font-size: 12px; font-weight: 700;
+  color: var(--text3); text-align:center; cursor:pointer;
+  border:none; background:none; font-family: var(--sans);
+  border-bottom: 3px solid transparent; transition: all 0.2s;
+}
+.tab.active { color: var(--green); border-bottom-color: var(--green); background: var(--bg2); }
+.tab:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.4); }
+
+.panel { display:none; padding: 26px 22px; }
+.panel.active { display:block; }
+
+/* ── Study panel ── */
+.step-hint { font-size: 13px; color: var(--text2); margin-bottom: 14px; font-weight: 500; }
+.dicto-text {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r);
+  padding: 22px; font-family: var(--serif); font-size: 16px;
+  line-height: 1.85; color: var(--ink); margin-bottom: 20px;
+  min-height: 80px; max-height: 320px; overflow-y: auto; white-space: pre-wrap;
+}
+.play-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom: 20px; }
+.play-btn {
+  display:inline-flex; align-items:center; gap:8px;
+  background: var(--gold); color: white; border:none;
+  border-radius: 24px; padding: 10px 22px; font-size: 13px;
+  cursor:pointer; font-weight: 700; font-family: var(--sans); transition: 0.2s;
+}
+.play-btn:hover { background: var(--gold2); transform: translateY(-1px); }
+.play-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.speed-controls {
+  display:flex; gap:3px; background: var(--bg3); padding:3px;
+  border-radius: 20px; border: 1px solid var(--border);
+}
+.btn-speed {
+  padding: 4px 12px; font-size: 11px; border:none; background:none;
+  border-radius: 16px; cursor:pointer; color: var(--text3);
+  font-weight: 700; font-family: var(--sans); transition: all 0.2s;
+}
+.btn-speed.active { background: var(--bg2); color: var(--gold); box-shadow: 0 1px 5px rgba(0,0,0,0.06); }
+
+.rec-section { border-top: 1px dashed var(--border); padding-top: 18px; margin-bottom: 20px; }
+.rec-label { font-size: 12px; color: var(--text3); font-weight: 600; margin-bottom: 10px; }
+
+/* ── Notes panel ── */
+.notes-hint-box {
+  background: rgba(61,107,140,0.06); border: 1px solid rgba(61,107,140,0.15);
+  border-radius: var(--r); padding: 14px 18px; margin-bottom: 16px;
+}
+.notes-hint-title { font-size: 12px; font-weight: 800; color: var(--blue); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.notes-hint-list { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.notes-hint-list span { display: inline-block; background: rgba(61,107,140,0.1); color: var(--blue); border-radius: 4px; padding: 0 6px; margin: 1px 3px; font-family: var(--mono); font-size: 11px; font-weight: 500; }
+
+/* ── Inputs ── */
+.field {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 14px 16px; font-size: 14px;
+  font-family: var(--sans); outline: none; transition: border-color 0.2s;
+  color: var(--ink); resize: vertical;
+}
+.field:focus { border-color: var(--gold); }
+.field.tall { min-height: 200px; }
+.field.notes-field { min-height: 120px; }
+select.field { cursor: pointer; }
+
+/* ── Buttons ── */
+.btn-primary {
+  padding: 11px 24px; background: var(--gold); color: white; border:none;
+  border-radius: var(--r); font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: var(--sans); transition: 0.2s;
+}
+.btn-primary:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-sec {
+  padding: 11px 20px; background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text2); border-radius: var(--r); font-size: 13px;
+  font-weight: 600; cursor: pointer; font-family: var(--sans); transition: 0.2s;
+}
+.btn-sec:hover { background: var(--border); color: var(--text); }
+.btn-green {
+  padding: 11px 24px; background: var(--green); color: white; border:none;
+  border-radius: var(--r); font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: var(--sans); transition: 0.2s;
+}
+.btn-green:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-full { width: 100%; margin-top: 16px; }
+
+/* ── Compare ── */
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom: 24px; }
+.compare-label { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+.compare-text {
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r);
+  padding: 16px; font-family: var(--serif); font-size: 14px;
+  line-height: 1.8; min-height: 100px; color: var(--ink);
+}
+
+/* ── AI Feedback ── */
+.ai-box { border-top: 1px dashed var(--border); padding-top: 22px; }
+.ai-box-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 14px; }
+.ai-box-title { font-size: 13px; font-weight: 800; color: var(--blue); }
+.ai-body {
+  font-size: 13px; color: var(--text2);
+  background: rgba(61,107,140,0.05); padding: 18px 20px;
+  border-radius: var(--r); border: 1px solid rgba(61,107,140,0.1);
+  line-height: 1.85;
+}
+.practice-again-row { margin-top: 16px; display: flex; gap: 10px; }
+
+/* ── Score badge ── */
+.score-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(74,124,90,0.1); border: 1px solid rgba(74,124,90,0.2);
+  border-radius: 20px; padding: 4px 12px;
+  font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--green);
+}
+
+/* ── Dissect ── */
+.dissect-input-row { display:flex; gap: 10px; align-items: stretch; }
+.dissect-input-row .field { flex:1; min-height: auto; resize: none; }
+.char-counter { font-family: var(--mono); font-size: 11px; color: var(--text3); text-align: right; margin-top: 5px; }
+
+.report-card { margin-top: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--rlg); overflow: hidden; display:none; box-shadow: 0 3px 18px rgba(0,0,0,0.04); }
+.report-header { background: rgba(181,129,58,0.06); padding: 16px 22px; border-bottom: 1px solid var(--border); display:flex; align-items:center; gap:10px; }
+.report-header-title { font-size: 15px; font-weight: 800; color: var(--gold); font-family: var(--serif); }
+.report-body { padding: 24px; }
+
+.analysis-table { width:100%; border-collapse:collapse; margin: 12px 0; font-size: 13px; }
+.analysis-table th, .analysis-table td { padding: 11px 15px; border: 1px solid #efefef; text-align:left; }
+.analysis-table th { background: #fafaf8; color: var(--text2); font-weight: 700; width: 140px; font-size: 12px; }
+.analysis-table td code { font-family: var(--mono); color: var(--blue); font-weight: 600; padding: 0 3px; }
+.report-section-title { font-size: 13px; font-weight: 800; color: var(--blue); margin: 20px 0 10px; display:flex; align-items:center; gap:8px; }
+.report-section-title::before { content:''; width:4px; height:16px; background:var(--blue); border-radius:2px; }
+.style-tip { background: rgba(74,124,90,0.07); border-left: 4px solid var(--green); padding: 13px 17px; border-radius: 5px; font-size: 13px; line-height: 1.7; }
+.adv-list { list-style:none; padding:0; margin:10px 0; }
+.adv-list li { padding: 10px 14px; margin-bottom: 8px; background: #fafaf8; border: 1px solid #f0f0f0; border-radius: 7px; font-size: 13px; line-height: 1.6; }
+.adv-list li strong { color: var(--blue); font-weight: 700; margin-right: 5px; }
+
+/* ── Loading ── */
+.ai-loading { display:flex; align-items:center; gap:8px; color:var(--text3); justify-content:center; padding:28px; font-size:13px; font-weight:600; }
+.ai-dot { width:6px; height:6px; border-radius:50%; background:var(--blue); animation:pulse 1.2s infinite; }
+.ai-dot:nth-child(2){animation-delay:0.2s}
+.ai-dot:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* ── Settings Drawer ── */
+.drawer-overlay { position:fixed; inset:0; background:rgba(28,25,23,0.55); backdrop-filter:blur(4px); z-index:500; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+.drawer-overlay.active { opacity:1; pointer-events:auto; }
+.drawer { position:fixed; top:0; right:0; bottom:0; width: min(340px, 100vw); background:var(--bg2); border-left:1px solid var(--border); z-index:501; transform:translateX(100%); transition:transform 0.3s cubic-bezier(.4,0,.2,1); padding:28px 24px; overflow-y:auto; }
+.drawer.active { transform:translateX(0); }
+.drawer-title { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.drawer-sub { font-size: 12px; color: var(--text3); margin-bottom: 24px; }
+.setting-block { margin-bottom: 22px; }
+.setting-label { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 7px; letter-spacing: 0.03em; }
+.setting-hint { font-size: 11px; color: var(--text3); margin-top: 5px; line-height: 1.6; }
+.api-status { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; margin-top: 8px; }
+.status-dot { width:7px; height:7px; border-radius:50%; }
+.status-dot.ok { background: var(--green); }
+.status-dot.no { background: var(--red); }
+
+/* ── Modal ── */
+.modal-overlay { position:fixed; inset:0; background:rgba(28,25,23,0.55); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:600; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+.modal-overlay.active { opacity:1; pointer-events:auto; }
+.modal-box { background:var(--bg2); padding:30px; border-radius:16px; max-width:380px; width:90%; box-shadow:0 12px 36px rgba(0,0,0,0.14); border:1px solid var(--border); transform:translateY(20px); transition:transform 0.3s; text-align:center; }
+.modal-overlay.active .modal-box { transform:translateY(0); }
+.modal-msg { font-size:14px; font-weight:600; color:var(--text); line-height:1.7; margin-bottom:22px; white-space: pre-wrap; }
+
+/* ── Footer ── */
+footer { text-align:center; padding: 36px 0 24px; margin-top: 40px; border-top: 1px solid var(--border); }
+
+/* ── Responsive ── */
+@media(max-width:640px){
+  .main-wrap { padding: 72px 16px 50px; }
+  .compare-grid { grid-template-columns: 1fr; }
+  nav { padding: 0 16px; }
+  .form-row { flex-direction: column; }
+  .form-row > * { flex: none; width: 100%; }
+  .tabs { overflow-x: auto; white-space: nowrap; }
+  .tab { flex: 0 0 auto; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">Writing Leap</span>
+  <div class="nav-right">
+    <button class="btn-install" id="btn-install" style="display:none;" onclick="installPWA()">⬇ Install App</button>
+    <button class="btn-settings" onclick="openDrawer()">⚙ Settings</button>
+  </div>
+</nav>
+
+<div class="main-wrap">
+
+  <!-- ══ SECTION 1: Dictogloss ══ -->
+  <div class="section-label">Exercise 01</div>
+  <div class="section-title">Dictogloss Trainer</div>
+
+  <!-- Text Manager -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <span class="card-header-title">Text Library</span>
+        <span id="text-count-label" style="font-family:var(--mono);font-size:11px;color:var(--text3);">0 texts</span>
+      </div>
+      <button class="btn-sec" style="font-size:12px;padding:6px 14px;" onclick="showAddForm()" id="btn-show-add">+ Add Text</button>
+    </div>
+    <div id="text-list"></div>
+    <div class="text-add-form" id="text-add-form">
+      <div class="form-row">
+        <input class="field" id="new-text-title" style="min-height:auto;" placeholder="Title">
+        <select class="field" id="new-text-level" style="min-height:auto;flex:0 0 200px;" onchange="onLevelSelectChange()">
+          <option value="auto" selected>✦ Auto-detect level</option>
+          <option value="A">Beginner (A1–A2)</option>
+          <option value="B">Intermediate (B1–B2)</option>
+          <option value="C">Advanced (C1–C2)</option>
+        </select>
+      </div>
+      <textarea class="field" id="new-text-body" style="min-height:200px;" placeholder="English text goes here..." oninput="onBodyInput()"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;">
+        <div id="auto-level-preview" style="display:none;flex:1;font-size:12px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;line-height:1.6;margin-right:12px;"></div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);text-align:right;white-space:nowrap;">
+          <span id="body-word-count">0</span> words · <span id="body-char-count">0</span> chars
+        </div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button class="btn-primary" onclick="saveNewText()">Save</button>
+        <button class="btn-sec" onclick="hideAddForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trainer Tabs -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(0)">① Study</button>
+      <button class="tab" onclick="switchTab(1)">② Notes</button>
+      <button class="tab" onclick="switchTab(2)">③ Rewrite</button>
+      <button class="tab" onclick="switchTab(3)">④ Compare</button>
+    </div>
+
+    <!-- Study -->
+    <div class="panel active" id="tab-0">
+      <div class="step-hint">Read carefully and listen. Understand the structure and main ideas.</div>
+      <div class="dicto-text" id="dicto-display-text">Select a text from the library above to begin.</div>
+      <div class="play-row">
+        <button class="play-btn" id="btn-play-tts" onclick="togglePlayPause()">▶ Play Audio</button>
+        <button class="btn-sec" id="btn-stop-tts" onclick="stopAudio()" style="display:none;padding:10px 16px;font-size:13px;" title="Stop and reset">■ Stop</button>
+        <div class="speed-controls">
+          <button class="btn-speed" id="sp-0.8" onclick="setSpeed(0.8)">0.8×</button>
+          <button class="btn-speed active" id="sp-1.0" onclick="setSpeed(1.0)">1.0×</button>
+          <button class="btn-speed" id="sp-1.2" onclick="setSpeed(1.2)">1.2×</button>
+          <button class="btn-speed" id="sp-1.5" onclick="setSpeed(1.5)">1.5×</button>
+        </div>
+      </div>
+      <!-- Progress bar for audio playback -->
+      <div id="audio-progress-wrap" style="display:none;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:5px;">
+          <span id="audio-time-cur">0:00</span>
+          <span id="audio-time-total">0:00</span>
+        </div>
+        <div id="audio-progress-bar" onclick="seekAudio(event)"
+          style="width:100%;height:6px;background:var(--bg4);border-radius:3px;cursor:pointer;position:relative;">
+          <div id="audio-progress-fill"
+            style="height:100%;width:0%;background:var(--gold);border-radius:3px;transition:width 0.1s linear;pointer-events:none;"></div>
+        </div>
+      </div>
+      <div class="rec-section">
+        <div class="rec-label">Record your reading for self-evaluation:</div>
+        <button class="btn-sec" id="btn-record" onclick="toggleRecording()">🎙 Start Recording</button>
+        <audio id="dicto-audio-player" controls style="display:none;margin-top:12px;height:34px;width:100%;"></audio>
+      </div>
+      <button class="btn-primary btn-full" onclick="switchTab(1)">I've studied — take notes →</button>
+    </div>
+
+    <!-- Notes -->
+    <div class="panel" id="tab-1">
+      <div class="notes-hint-box">
+        <div class="notes-hint-title">What to write down</div>
+        <div class="notes-hint-list">
+          Focus on: <span>key nouns</span> <span>main verbs</span> <span>connectors</span> <span>numbers/dates</span> <span>adjectives</span><br>
+          <span style="background:rgba(181,129,58,0.1);color:var(--gold);">Avoid</span> writing full sentences — reconstruct those yourself in Step 3.
+        </div>
+      </div>
+      <textarea class="field notes-field" id="notes-area" placeholder="Your keywords and notes go here... (e.g. deliberate practice / separates experts / innate ability)"></textarea>
+      <button class="btn-primary btn-full" onclick="switchTab(2)">Notes done — reconstruct →</button>
+    </div>
+
+    <!-- Rewrite -->
+    <div class="panel" id="tab-2">
+      <div class="step-hint">Using only your notes, reconstruct the text. Focus on grammar and meaning — not exact words.</div>
+      <textarea class="field tall" id="rewrite-area" placeholder="Your reconstruction goes here..."></textarea>
+      <button class="btn-primary btn-full" onclick="showCompare()">Finish & Compare →</button>
+    </div>
+
+    <!-- Compare -->
+    <div class="panel" id="tab-3">
+      <div class="compare-grid">
+        <div>
+          <div class="compare-label">Original</div>
+          <div class="compare-text" id="original-shown">—</div>
+        </div>
+        <div>
+          <div class="compare-label">Your Version</div>
+          <div class="compare-text" id="user-shown">—</div>
+        </div>
+      </div>
+
+      <div class="ai-box">
+        <div class="ai-box-header">
+          <span class="ai-box-title">Grammar & Style Analysis</span>
+          <button class="btn-primary" id="ai-feedback-btn" onclick="getOfflineFeedback()" style="padding:9px 18px;font-size:12px;">Analyze</button>
+        </div>
+        <div class="ai-body" id="ai-feedback-body">Press Analyze to compare your version with the original.</div>
+        <div class="practice-again-row" id="practice-again-row" style="display:none;">
+          <button class="btn-green" onclick="practiceAgain()">↩ Practice Again</button>
+          <button class="btn-sec" onclick="markDone()">✓ Mark as Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 2: Dissect ══ -->
+  <div class="section-gap">
+    <div class="section-label">Exercise 02</div>
+    <div class="section-title">Smart Sentence Dissection</div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:20px;max-width:600px;">
+      Enter any English sentence to reverse-engineer its grammar: tense, clause type, voice, and advanced patterns — all analyzed offline.
+    </p>
+  </div>
+
+  <div class="card">
+    <div style="padding:20px 22px;border-bottom:1px solid var(--border);background:var(--bg3);">
+      <div class="dissect-input-row">
+        <input class="field" id="dissect-in" type="text" maxlength="500"
+          placeholder="Enter an English sentence..."
+          oninput="updateCharCounter()" onkeydown="if(event.key==='Enter') dissectOffline()">
+        <button class="btn-primary" id="dissect-btn" onclick="dissectOffline()" style="flex:0 0 auto;min-height:auto;padding:11px 20px;">Analyze</button>
+      </div>
+      <div class="char-counter"><span id="char-count">0</span> / 500</div>
+    </div>
+
+    <div id="dissect-loading" style="display:none;">
+      <div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Mapping structure...</span></div>
+    </div>
+
+    <div id="dissect-report" class="report-card">
+      <div class="report-header">
+        <span style="font-size:20px;">🔬</span>
+        <span class="report-header-title">Sentence Technical Profile</span>
+      </div>
+      <div id="report-content" class="report-body"></div>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<footer>
+  <p style="font-family:var(--serif);font-size:13px;color:var(--text3);">Writing Leap Pro &mdash; Designed by Hadi Noori</p>
+</footer>
+
+<!-- ══ Settings Drawer ══ -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="settings-drawer">
+  <div class="drawer-title">Settings</div>
+  <div class="drawer-sub">Configure your Writing Leap experience</div>
+
+  <!-- TTS Engine selector -->
+  <div class="setting-block">
+    <div class="setting-label">Voice Engine</div>
+    <div style="display:flex;flex-direction:column;gap:8px;" id="tts-engine-group">
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);transition:background 0.15s;" id="eng-gemini-lbl">
+        <input type="radio" name="tts-engine" value="gemini" id="eng-gemini" style="margin-top:3px;accent-color:var(--blue);">
+        <span>
+          <span style="font-weight:700;font-size:13px;color:var(--text);">Google AI Studio (Gemini)</span>
+          <span style="font-size:11px;color:var(--green);font-weight:600;margin-left:6px;">Recommended ✦</span><br>
+          <span style="font-size:11px;color:var(--text3);">Natural neural voice, free API key in 1 minute at aistudio.google.com</span>
+        </span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);transition:background 0.15s;" id="eng-eleven-lbl">
+        <input type="radio" name="tts-engine" value="elevenlabs" id="eng-eleven" style="margin-top:3px;accent-color:var(--blue);">
+        <span>
+          <span style="font-weight:700;font-size:13px;color:var(--text);">ElevenLabs</span><br>
+          <span style="font-size:11px;color:var(--text3);">Ultra-realistic voices. 10K chars/month free.</span>
+        </span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);transition:background 0.15s;" id="eng-browser-lbl">
+        <input type="radio" name="tts-engine" value="browser" id="eng-browser" style="margin-top:3px;accent-color:var(--blue);">
+        <span>
+          <span style="font-weight:700;font-size:13px;color:var(--text);">Browser Voice</span><br>
+          <span style="font-size:11px;color:var(--text3);">Free, no API key. Quality varies by OS.</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Gemini TTS settings -->
+  <div class="setting-block" id="block-gemini">
+    <div class="setting-label">Google AI Studio API Key</div>
+    <input class="field" id="gemini-api-key" type="password" style="min-height:auto;" placeholder="AIza...">
+    <div class="setting-hint">
+      Get your free key in 1 minute:<br>
+      1. Go to <strong>aistudio.google.com</strong><br>
+      2. Click <strong>Get API Key</strong> → Create API Key<br>
+      3. Paste it here — done!
+    </div>
+    <div id="gemini-status" class="api-status" style="display:none;margin-top:8px;"></div>
+    <div class="setting-label" style="margin-top:14px;">Voice</div>
+    <select class="field" id="gemini-voice-id" style="min-height:auto;">
+      <optgroup label="── Female ──">
+        <option value="aoede">Aoede (Female, warm) ★</option>
+        <option value="leda">Leda (Female, clear)</option>
+        <option value="zephyr">Zephyr (Female, bright)</option>
+        <option value="autonoe">Autonoe (Female)</option>
+        <option value="callirrhoe">Callirrhoe (Female)</option>
+        <option value="despina">Despina (Female)</option>
+        <option value="erinome">Erinome (Female)</option>
+        <option value="gacrux">Gacrux (Female)</option>
+        <option value="laomedeia">Laomedeia (Female)</option>
+        <option value="pulcherrima">Pulcherrima (Female)</option>
+        <option value="vindemiatrix">Vindemiatrix (Female)</option>
+      </optgroup>
+      <optgroup label="── Male ──">
+        <option value="charon">Charon (Male, informative) ★</option>
+        <option value="fenrir">Fenrir (Male, expressive)</option>
+        <option value="puck">Puck (Male, upbeat)</option>
+        <option value="kore">Kore (Male, firm)</option>
+        <option value="orus">Orus (Male)</option>
+        <option value="iapetus">Iapetus (Male)</option>
+        <option value="enceladus">Enceladus (Male)</option>
+        <option value="umbriel">Umbriel (Male)</option>
+        <option value="rasalgethi">Rasalgethi (Male)</option>
+      </optgroup>
+      <optgroup label="── Neutral ──">
+        <option value="achernar">Achernar</option>
+        <option value="achird">Achird</option>
+        <option value="algenib">Algenib</option>
+        <option value="algieba">Algieba</option>
+        <option value="alnilam">Alnilam</option>
+        <option value="sadachbia">Sadachbia</option>
+        <option value="sadaltager">Sadaltager</option>
+        <option value="schedar">Schedar</option>
+        <option value="sulafat">Sulafat</option>
+        <option value="zubenelgenubi">Zubenelgenubi</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <!-- ElevenLabs settings -->
+  <div class="setting-block" id="block-eleven" style="display:none;">
+    <div class="setting-label">ElevenLabs API Key</div>
+    <input class="field" id="el-api-key" type="password" style="min-height:auto;" placeholder="sk-...">
+    <div class="setting-hint">Get a free key at <strong>elevenlabs.io</strong> (10,000 chars/month free).</div>
+    <div id="el-status" class="api-status" style="display:none;margin-top:8px;"></div>
+    <div class="setting-label" style="margin-top:14px;">Voice</div>
+    <select class="field" id="el-voice-id" style="min-height:auto;">
+      <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Female, American)</option>
+      <option value="AZnzlk1XvdvUeBnXmlld">Domi (Female, American)</option>
+      <option value="EXAVITQu4vr4xnSDxMaL">Bella (Female, American)</option>
+      <option value="ErXwobaYiN019PkySvjV">Antoni (Male, American)</option>
+      <option value="TxGEqnHWrfWFTfGW9XjX">Josh (Male, American)</option>
+      <option value="VR6AewLTigWG4xSOukaG">Arnold (Male, American)</option>
+    </select>
+  </div>
+
+  <!-- Browser voice settings -->
+  <div class="setting-block" id="block-browser" style="display:none;">
+    <div class="setting-label">Browser Voice</div>
+    <select class="field" id="browser-voice-select" style="min-height:auto;">
+      <option value="">— Best available (auto) —</option>
+    </select>
+    <div class="setting-hint">On macOS, pick a voice with <strong>"Enhanced"</strong> in its name. To install more: <em>System Settings → Accessibility → Spoken Content → Manage Voices</em>.</div>
+  </div>
+
+  <button class="btn-primary" style="width:100%;" onclick="saveSettings()">Save Settings</button>
+  <button class="btn-sec" style="width:100%;margin-top:10px;" onclick="closeDrawer()">Close</button>
+</div>
+
+<!-- ══ Modal ══ -->
+<div id="custom-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div id="modal-message" class="modal-msg">Message</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="modal-btn-confirm" class="btn-primary" onclick="confirmModal()">OK</button>
+      <button id="modal-btn-cancel" class="btn-sec" style="display:none;" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let texts = [];
+let activeTextId = null;
+let rewrites = {};
+let notes = {};
+let editingTextId = null;
+let modalConfirmCallback = null;
+
+const audioApp = {
+  isRecording: false, recorder: null, chunks: [],
+  currentAudio: null, recBlobUrl: null, ttsBlobUrl: null, playbackSpeed: 1.0
+};
+
+const DEFAULT_TEXTS = [
+  {
+    id: 1, level: 'auto',
+    title: 'Deliberate Practice',
+    body: `Although many people believe that talent is the most important factor in success, research suggests otherwise. Studies have consistently shown that deliberate practice, not innate ability, is what separates experts from beginners.`,
+    done: false
+  },
+  {
+    id: 2, level: 'auto',
+    title: 'The Power of Sleep',
+    body: `Sleep is essential for good health. During sleep, the brain processes memories and the body repairs itself. Most adults need seven to nine hours of sleep per night to function well.`,
+    done: false
+  },
+  {
+    id: 3, level: 'auto',
+    title: 'Cognitive Biases',
+    body: `Confirmation bias, the tendency to search for information that confirms one's preexisting beliefs, is among the most pervasive cognitive distortions documented by behavioral economists. It operates largely below conscious awareness, shaping decisions in finance, medicine, and everyday life.`,
+    done: false
+  }
+];
+
+// ══════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════
+function init() {
+  try {
+    const saved = localStorage.getItem('wl_texts');
+    texts = saved ? JSON.parse(saved) : [...DEFAULT_TEXTS];
+    if (!Array.isArray(texts) || texts.length === 0) texts = [...DEFAULT_TEXTS];
+    // migrate: ensure level/done fields — default 'auto' not 'B'
+    texts = texts.map(t => ({ level: 'auto', done: false, ...t }));
+  } catch(e) { texts = [...DEFAULT_TEXTS]; }
+
+  // Migrate: if stored id is numeric string, convert back to Number for legacy texts
+  const storedActive = localStorage.getItem('wl_active');
+  if (storedActive) {
+    const asNum = Number(storedActive);
+    activeTextId = (!isNaN(asNum) && String(asNum) === storedActive) ? asNum : storedActive;
+  } else {
+    activeTextId = texts[0].id;
+  }
+  texts.forEach(t => {
+    const key = String(t.id);
+    rewrites[key] = localStorage.getItem('wl_rw_' + key) || '';
+    notes[key]    = localStorage.getItem('wl_nt_' + key) || '';
+  });
+
+  loadSettings();
+  renderTextList();
+  updateDisplay();
+
+  document.getElementById('rewrite-area').addEventListener('input', e => {
+    if (activeTextId) {
+      const key = String(activeTextId);
+      rewrites[key] = e.target.value;
+      localStorage.setItem('wl_rw_' + key, rewrites[key]);
+    }
+  });
+  document.getElementById('notes-area').addEventListener('input', e => {
+    if (activeTextId) {
+      const key = String(activeTextId);
+      notes[key] = e.target.value;
+      localStorage.setItem('wl_nt_' + key, notes[key]);
+    }
+  });
+
+  // Register TTS engine radio listeners once (not on every openDrawer)
+  document.querySelectorAll('input[name="tts-engine"]').forEach(r => {
+    r.addEventListener('change', () => showEngineBlock(r.value));
+  });
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+function loadSettings() {
+  const engine = localStorage.getItem('tts_engine') || 'gemini';
+  const radio = document.querySelector(`input[name="tts-engine"][value="${engine}"]`);
+  if (radio) radio.checked = true;
+  showEngineBlock(engine);
+
+  document.getElementById('gemini-api-key').value  = localStorage.getItem('gemini_api_key') || '';
+  document.getElementById('gemini-voice-id').value = localStorage.getItem('gemini_voice_id') || 'Kore';
+  document.getElementById('el-api-key').value       = localStorage.getItem('el_api_key') || '';
+  document.getElementById('el-voice-id').value      = localStorage.getItem('el_voice_id') || '21m00Tcm4TlvDq8ikWAM';
+
+  updateGeminiStatus(localStorage.getItem('gemini_api_key') || '');
+  updateELStatus(localStorage.getItem('el_api_key') || '');
+}
+
+function showEngineBlock(engine) {
+  document.getElementById('block-gemini').style.display  = engine === 'gemini'     ? 'block' : 'none';
+  document.getElementById('block-eleven').style.display  = engine === 'elevenlabs' ? 'block' : 'none';
+  document.getElementById('block-browser').style.display = engine === 'browser'    ? 'block' : 'none';
+
+  ['gemini','eleven','browser'].forEach(e => {
+    const lbl = document.getElementById(`eng-${e}-lbl`);
+    const val = e === 'eleven' ? 'elevenlabs' : e;
+    if (lbl) lbl.style.background = (val === engine) ? 'rgba(61,107,140,0.06)' : '';
+  });
+
+  if (engine === 'browser') populateBrowserVoices();
+}
+
+function saveSettings() {
+  const engine = document.querySelector('input[name="tts-engine"]:checked').value;
+  localStorage.setItem('tts_engine',       engine);
+  localStorage.setItem('gemini_api_key',   document.getElementById('gemini-api-key').value.trim());
+  localStorage.setItem('gemini_voice_id',  document.getElementById('gemini-voice-id').value);
+  localStorage.setItem('el_api_key',       document.getElementById('el-api-key').value.trim());
+  localStorage.setItem('el_voice_id',      document.getElementById('el-voice-id').value);
+  localStorage.setItem('browser_voice_name', document.getElementById('browser-voice-select').value);
+  updateGeminiStatus(localStorage.getItem('gemini_api_key'));
+  updateELStatus(localStorage.getItem('el_api_key'));
+  closeDrawer();
+  const names = { gemini: 'Google AI Studio', elevenlabs: 'ElevenLabs', browser: 'Browser' };
+  showModal(`Settings saved! Engine: ${names[engine] || engine}`);
+}
+
+function updateGeminiStatus(key) {
+  const el = document.getElementById('gemini-status');
+  if (!el) return;
+  el.style.display = 'inline-flex';
+  el.innerHTML = key
+    ? `<span class="status-dot ok"></span> API key set — ready`
+    : `<span class="status-dot no"></span> No key — get one free at aistudio.google.com`;
+}
+function updateELStatus(key) {
+  const el = document.getElementById('el-status');
+  if (!el) return;
+  el.style.display = 'inline-flex';
+  el.innerHTML = key
+    ? `<span class="status-dot ok"></span> API key set`
+    : `<span class="status-dot no"></span> No key`;
+}
+function openDrawer() {
+  loadSettings();
+  document.getElementById('settings-drawer').classList.add('active');
+  document.getElementById('drawer-overlay').classList.add('active');
+}
+function closeDrawer() {
+  document.getElementById('settings-drawer').classList.remove('active');
+  document.getElementById('drawer-overlay').classList.remove('active');
+}
+
+// ══════════════════════════════════════════
+// LEVEL DETECTION (offline, linguistics-based)
+// ══════════════════════════════════════════
+// Common 2000-word list subset (function words + most frequent content words)
+// Used to identify "rare" words as a C-level signal
+const COMMON_2000 = new Set([
+  'the','be','to','of','and','a','in','that','have','it','for','not','on','with',
+  'he','as','you','do','at','this','but','his','by','from','they','we','say','her',
+  'she','or','an','will','my','one','all','would','there','their','what','so','up',
+  'out','if','about','who','get','which','go','me','when','make','can','like','time',
+  'no','just','him','know','take','people','into','year','your','good','some','could',
+  'them','see','other','than','then','now','look','only','come','its','over','think',
+  'also','back','after','use','two','how','our','work','first','well','way','even',
+  'new','want','because','any','these','give','day','most','us','great','between',
+  'need','large','often','hand','high','place','hold','turn','help','start','never',
+  'those','while','might','next','seem','show','much','call','however','such','move',
+  'own','change','world','play','small','number','off','always','again','point','part',
+  'every','though','read','same','child','face','school','ask','life','order','act',
+  'form','set','put','end','does','another','well','large','big','keep','why','away',
+  'old','any','long','home','thing','real','find','both','each','live','three','here',
+  'tell','last','still','run','let','love','under','together','system','learn','follow',
+  'around','increase','little','leave','since','become','add','lead','feel','body',
+  'light','head','sit','stand','turn','open','hand','write','clear','country','plant',
+  'cover','foot','mile','night','plan','walk','white','sea','ground','group','carry',
+  'take','place','eat','room','friend','begin','idea','fish','mountain','north','once',
+  'base','hear','horse','cut','sure','watch','color','face','wood','main','open','seem',
+  'together','next','white','children','begin','got','walk','example','ease','paper',
+  'often','always','music','those','both','mark','book','letter','until','mile','river',
+  'car','feet','care','second','enough','plain','girl','usual','young','ready','above',
+  'ever','red','list','though','feel','talk','bird','soon','body','dog','family','direct',
+  'pose','leave','song','measure','door','product','black','short','numeral','class',
+  'wind','question','happen','complete','ship','area','half','rock','order','fire',
+  'south','problem','piece','told','knew','pass','since','top','whole','king','space',
+  'heard','best','hour','better','true','during','hundred','five','remember','step',
+  'early','hold','west','ground','interest','reach','fast','verb','sing','listen',
+  'six','table','travel','less','morning','ten','simple','several','vowel','toward',
+  'war','lay','against','pattern','slow','center','love','person','money','serve',
+  'appear','road','map','rain','rule','govern','pull','cold','notice','voice','unit',
+  'power','town','fine','drive','ran','hot','hello','full','teach','mouth','exact',
+  'size','dark','ball','material','special','heavy','fine','pair','circle','include',
+  'built','possible','surprise','plain','temperature','natural','imagine','provide',
+  'agree','thus','capital','chair','danger','fruit','rich','pretty','street','indian',
+  'except','across','window','small','offer','ago','act','bottom','degree','king',
+  'method','section','building','receive','explain','famous','decide','hundred','deep',
+  'various','among','glad','heart','speed','spring','surface','knew','produce','matter',
+  'square','reason','length','represent','art','subject','region','energy','probable'
+]);
+
+/**
+ * detectLevel(text) → { level: 'A'|'B'|'C', label: string, badge: string, score: number, signals: string[] }
+ *
+ * Algorithm based on:
+ * 1. Average sentence length (ASL)
+ * 2. Proportion of polysyllabic words (3+ syllables)
+ * 3. Proportion of rare words (outside common 2000)
+ * 4. Subordinate clause density
+ * 5. Passive voice presence
+ * 6. Discourse markers (advanced connectors)
+ */
+function countSyllables(word) {
+  word = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (word.length <= 3) return 1;
+  word = word.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '');
+  word = word.replace(/^y/, '');
+  const m = word.match(/[aeiouy]{1,2}/g);
+  return m ? m.length : 1;
+}
+
+function detectLevel(text) {
+  if (!text || text.trim().length < 10) return { level: 'B', label: 'B1–B2', badge: 'b', score: 50, signals: [] };
+
+  const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 3);
+  const words = text.replace(/[^a-zA-Z\s'-]/g, '').split(/\s+/).filter(w => w.length > 1);
+  const lower = text.toLowerCase();
+
+  if (sentences.length === 0 || words.length === 0) return { level: 'B', label: 'B1–B2', badge: 'b', score: 50, signals: [] };
+
+  const signals = [];
+  let score = 0; // 0–100: higher = more advanced
+
+  // ── 1. Average Sentence Length (ASL)
+  const asl = words.length / sentences.length;
+  if (asl <= 8)       { score += 0;  signals.push(`Short sentences (avg ${asl.toFixed(1)} words) → A`); }
+  else if (asl <= 15) { score += 30; signals.push(`Medium sentences (avg ${asl.toFixed(1)} words) → B`); }
+  else if (asl <= 22) { score += 55; signals.push(`Long sentences (avg ${asl.toFixed(1)} words) → B/C`); }
+  else                { score += 75; signals.push(`Very long sentences (avg ${asl.toFixed(1)} words) → C`); }
+
+  // ── 2. Polysyllabic words (3+ syllables)
+  const polysyllabic = words.filter(w => countSyllables(w) >= 3);
+  const polyRatio = polysyllabic.length / words.length;
+  if (polyRatio < 0.05)       { /* no bonus */ signals.push(`Few complex words (${(polyRatio*100).toFixed(0)}%) → A`); }
+  else if (polyRatio < 0.15)  { score += 15; signals.push(`Some complex words (${(polyRatio*100).toFixed(0)}%) → B`); }
+  else if (polyRatio < 0.25)  { score += 30; signals.push(`Many complex words (${(polyRatio*100).toFixed(0)}%) → B/C`); }
+  else                        { score += 45; signals.push(`High proportion of complex words (${(polyRatio*100).toFixed(0)}%) → C`); }
+
+  // ── 3. Rare words (outside common 2000)
+  const contentWords = words.filter(w => w.length > 3);
+  const rareWords = contentWords.filter(w => !COMMON_2000.has(w.toLowerCase().replace(/[^a-z]/g, '')));
+  const rareRatio = rareWords.length / Math.max(contentWords.length, 1);
+  if (rareRatio < 0.1)       { /* no bonus */ }
+  else if (rareRatio < 0.25) { score += 10; signals.push(`Some rare vocabulary (${(rareRatio*100).toFixed(0)}%) → B`); }
+  else if (rareRatio < 0.4)  { score += 22; signals.push(`Notable rare vocabulary (${(rareRatio*100).toFixed(0)}%) → C`); }
+  else                       { score += 35; signals.push(`High rare vocabulary (${(rareRatio*100).toFixed(0)}%) → C`); }
+
+  // ── 4. Subordinate clause markers
+  const subMarkers = ['although','whereas','unless','provided that','in order that','notwithstanding','insofar','inasmuch','whereby','thereby','hitherto'];
+  const bMarkers   = ['because','since','while','when','if','after','before','until','though','as long as'];
+  const subCount   = subMarkers.filter(m => lower.includes(m)).length;
+  const bCount     = bMarkers.filter(m => lower.includes(m)).length;
+  if (subCount > 0)      { score += 20; signals.push(`Advanced subordinators (${subMarkers.filter(m=>lower.includes(m)).join(', ')}) → C`); }
+  else if (bCount > 0)   { score += 8;  signals.push(`Subordinate clauses present → B`); }
+
+  // ── 5. Passive voice
+  if (/\b(is|are|was|were|been|be)\s+\w+(ed|en)\b/.test(lower)) {
+    score += 8; signals.push('Passive voice detected → B/C');
+  }
+
+  // ── 6. Advanced discourse markers
+  const advMarkers = ['furthermore','consequently','nevertheless','notwithstanding','henceforth',
+    'heretofore','insofar','inasmuch','moreover','hitherto','thereof','herein','wherein',
+    'pervasive','cognitive','distortion','behavioral','phenomenon','subsequently'];
+  const foundAdv = advMarkers.filter(m => lower.includes(m));
+  if (foundAdv.length > 0) { score += 15; signals.push(`Advanced markers: ${foundAdv.slice(0,3).join(', ')} → C`); }
+
+  // ── 7. Flesch-Kincaid approximation
+  const avgSyl = words.reduce((acc, w) => acc + countSyllables(w), 0) / words.length;
+  const fk = 206.835 - (1.015 * asl) - (84.6 * avgSyl);
+  // fk: 90+=A, 60-90=B, <60=C
+  if (fk < 30)       { score += 20; signals.push(`FK readability: very difficult (${fk.toFixed(0)}) → C`); }
+  else if (fk < 60)  { score += 10; signals.push(`FK readability: difficult (${fk.toFixed(0)}) → B/C`); }
+  else if (fk < 80)  { score += 0;  signals.push(`FK readability: standard (${fk.toFixed(0)}) → B`); }
+  else               { score -= 10; signals.push(`FK readability: easy (${fk.toFixed(0)}) → A`); }
+
+  // Clamp score
+  score = Math.max(0, Math.min(100, score));
+
+  let level, label, badge;
+  if (score < 32)      { level = 'A'; label = 'A1–A2'; badge = 'a'; }
+  else if (score < 62) { level = 'B'; label = 'B1–B2'; badge = 'b'; }
+  else                 { level = 'C'; label = 'C1–C2'; badge = 'c'; }
+
+  return { level, label, badge, score: Math.round(score), signals };
+}
+
+function renderTextList() {
+  const list = document.getElementById('text-list');
+  document.getElementById('text-count-label').textContent = texts.length + ' text' + (texts.length !== 1 ? 's' : '');
+
+  // Use data-id instead of inline onclick — safe for UUID values (hyphens break JS expressions)
+  list.innerHTML = texts.map(t => {
+    const sid = escapeHTML(String(t.id));
+    const levelInfo = t.level === 'auto' && t.detectedLevel
+      ? t.detectedLevel
+      : (t.level === 'auto' ? detectLevel(t.body) : null);
+    const autoLabel = t.level === 'auto' && levelInfo
+      ? `<span class="level-badge level-${levelInfo.badge}" title="Auto-detected (${levelInfo.score}/100)">${levelInfo.label} ✦</span>`
+      : levelLabel(t.level);
+    return `<div class="text-list-item ${String(t.id) === String(activeTextId) ? 'active' : ''}" data-id="${sid}" role="button" tabindex="0">
+      <div class="text-item-info">
+        <div class="text-item-top">
+          <span class="text-item-title">${escapeHTML(t.title)}</span>
+          ${autoLabel}
+        </div>
+        <span class="text-item-preview">${escapeHTML(t.body.substring(0,70))}...</span>
+      </div>
+      <div class="text-item-meta">
+        ${t.done ? '<span class="done-badge" title="Completed">✅</span>' : ''}
+        <button class="btn-icon" data-action="edit" data-id="${sid}" aria-label="Edit text" title="Edit">✏️</button>
+        <button class="btn-icon" data-action="delete" data-id="${sid}" aria-label="Delete text" title="Delete">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Single event delegation listener — safe for any id format
+  list.onclick = e => {
+    const btn = e.target.closest('[data-action]');
+    if (btn) {
+      e.stopPropagation();
+      const rawId = btn.dataset.id;
+      // Restore original id type (Number for legacy, string UUID for new)
+      const id = isNaN(rawId) || rawId.includes('-') ? rawId : Number(rawId);
+      if (btn.dataset.action === 'edit') editText(id);
+      else if (btn.dataset.action === 'delete') deleteText(id);
+      return;
+    }
+    const row = e.target.closest('.text-list-item[data-id]');
+    if (row) {
+      const rawId = row.dataset.id;
+      const id = isNaN(rawId) || rawId.includes('-') ? rawId : Number(rawId);
+      selectText(id);
+    }
+  };
+  // Keyboard accessibility
+  list.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const row = e.target.closest('.text-list-item[data-id]');
+      if (row) { e.preventDefault(); row.click(); }
+    }
+  };
+}
+
+function selectText(id) {
+  const prevKey = String(activeTextId);
+  if (activeTextId) {
+    rewrites[prevKey] = document.getElementById('rewrite-area').value;
+    notes[prevKey]    = document.getElementById('notes-area').value;
+    localStorage.setItem('wl_rw_' + prevKey, rewrites[prevKey]);
+    localStorage.setItem('wl_nt_' + prevKey, notes[prevKey]);
+  }
+  activeTextId = id;
+  const newKey = String(id);
+  localStorage.setItem('wl_active', id);
+  document.getElementById('rewrite-area').value = rewrites[newKey] || '';
+  document.getElementById('notes-area').value   = notes[newKey]    || '';
+  document.getElementById('ai-feedback-body').textContent = 'Press Analyze to compare your version with the original.';
+  document.getElementById('practice-again-row').style.display = 'none';
+  switchTab(0);
+  updateDisplay();
+  renderTextList();
+}
+
+function updateDisplay() {
+  const t = texts.find(x => String(x.id) === String(activeTextId)) || texts[0];
+  document.getElementById('dicto-display-text').textContent = t ? t.body : 'No text selected.';
+}
+
+function onLevelSelectChange() {
+  updateAutoPreview();
+}
+function onBodyInput() {
+  updateAutoPreview();
+  // Live word and char counter
+  const body = document.getElementById('new-text-body').value;
+  const words = body.trim() ? body.trim().split(/\s+/).length : 0;
+  document.getElementById('body-word-count').textContent = words;
+  document.getElementById('body-char-count').textContent = body.length;
+}
+let _previewTimer = null;
+function updateAutoPreview() {
+  const preview = document.getElementById('auto-level-preview');
+  const sel = document.getElementById('new-text-level').value;
+  const body = document.getElementById('new-text-body').value.trim();
+  if (sel !== 'auto' || body.length < 20) { preview.style.display = 'none'; return; }
+  clearTimeout(_previewTimer);
+  _previewTimer = setTimeout(() => {
+    const info = detectLevel(body);
+    const badgeColors = { a: 'var(--green)', b: 'var(--blue)', c: 'var(--red)' };
+    preview.style.display = 'block';
+    preview.innerHTML = `
+      <span style="font-weight:800;color:${badgeColors[info.badge]};">Detected: ${info.label}</span>
+      <span style="margin-left:10px;font-family:var(--mono);font-size:11px;color:var(--text3);">confidence ${info.score}/100</span>
+      <div style="margin-top:6px;font-size:11px;color:var(--text3);">${info.signals.map(s => '• ' + escapeHTML(s)).join('<br>')}</div>`;
+  }, 350);
+}
+
+function showAddForm() {
+  editingTextId = null;
+  document.getElementById('new-text-title').value = '';
+  document.getElementById('new-text-body').value = '';
+  document.getElementById('new-text-level').value = 'auto';
+  document.getElementById('auto-level-preview').style.display = 'none';
+  document.getElementById('body-word-count').textContent = '0';
+  document.getElementById('body-char-count').textContent = '0';
+  document.getElementById('text-add-form').style.display = 'block';
+  document.getElementById('btn-show-add').style.display = 'none';
+}
+function hideAddForm() {
+  document.getElementById('text-add-form').style.display = 'none';
+  document.getElementById('btn-show-add').style.display = 'block';
+  editingTextId = null;
+}
+function editText(id) {
+  const t = texts.find(x => String(x.id) === String(id));
+  if (!t) return;
+  editingTextId = t.id;
+  document.getElementById('new-text-title').value = t.title;
+  document.getElementById('new-text-body').value = t.body;
+  document.getElementById('new-text-level').value = t.level || 'auto';
+  document.getElementById('auto-level-preview').style.display = 'none';
+  // update counters
+  const words = t.body.trim() ? t.body.trim().split(/\s+/).length : 0;
+  document.getElementById('body-word-count').textContent = words;
+  document.getElementById('body-char-count').textContent = t.body.length;
+  document.getElementById('text-add-form').style.display = 'block';
+  document.getElementById('btn-show-add').style.display = 'none';
+  updateAutoPreview();
+}
+function saveNewText() {
+  const title = document.getElementById('new-text-title').value.trim();
+  const body = document.getElementById('new-text-body').value.trim();
+  const levelSel = document.getElementById('new-text-level').value;
+  if (!title || !body) { showModal('Please enter both a title and the text.'); return; }
+
+  // If user chose 'auto', run the detector and store result
+  let level = levelSel;
+  let detectedInfo = null;
+  if (levelSel === 'auto') {
+    detectedInfo = detectLevel(body);
+    level = 'auto'; // keep 'auto' so badge shows ✦ marker
+  }
+
+  if (editingTextId) {
+    const idx = texts.findIndex(t => String(t.id) === String(editingTextId));
+    if (idx !== -1) {
+      texts[idx].title = title;
+      texts[idx].body = body;
+      texts[idx].level = level;
+      if (level === 'auto') texts[idx].detectedLevel = detectedInfo;
+    }
+  } else {
+    const newId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    const entry = { id: newId, title, body, level, done: false };
+    if (level === 'auto') entry.detectedLevel = detectedInfo;
+    texts.push(entry);
+    if (!activeTextId) activeTextId = newId;
+  }
+  localStorage.setItem('wl_texts', JSON.stringify(texts));
+  renderTextList();
+  updateDisplay();
+  hideAddForm();
+  if (detectedInfo) {
+    showModal(`Level auto-detected: ${detectedInfo.label} (confidence score: ${detectedInfo.score}/100)`);
+  }
+}
+function deleteText(id) {
+  if (texts.length <= 1) { showModal('You cannot delete the last text.'); return; }
+  showModal('Delete this text?', 'confirm', () => {
+    texts = texts.filter(t => String(t.id) !== String(id));
+    localStorage.setItem('wl_texts', JSON.stringify(texts));
+    if (String(activeTextId) === String(id)) { activeTextId = texts[0].id; }
+    renderTextList();
+    updateDisplay();
+  });
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(n) {
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === n));
+}
+function showCompare() {
+  if (!activeTextId) return;
+  const t = texts.find(x => String(x.id) === String(activeTextId));
+  document.getElementById('original-shown').textContent = t ? t.body : '';
+  document.getElementById('user-shown').textContent = document.getElementById('rewrite-area').value || '(empty)';
+  switchTab(3);
+}
+
+// ══════════════════════════════════════════
+// PRACTICE AGAIN / MARK DONE
+// ══════════════════════════════════════════
+function practiceAgain() {
+  if (!activeTextId) return;
+  const key = String(activeTextId);
+  rewrites[key] = '';
+  notes[key]    = '';
+  localStorage.setItem('wl_rw_' + key, '');
+  localStorage.setItem('wl_nt_' + key, '');
+  document.getElementById('rewrite-area').value = '';
+  document.getElementById('notes-area').value   = '';
+  document.getElementById('ai-feedback-body').textContent = 'Press Analyze to compare your version with the original.';
+  document.getElementById('practice-again-row').style.display = 'none';
+  switchTab(0);
+}
+function markDone() {
+  if (!activeTextId) return;
+  const t = texts.find(x => String(x.id) === String(activeTextId));
+  if (t) { t.done = true; localStorage.setItem('wl_texts', JSON.stringify(texts)); }
+  renderTextList();
+  showModal('Well done! Text marked as completed ✅');
+}
+
+// ══════════════════════════════════════════
+// TTS — Gemini / ElevenLabs / Browser
+// ══════════════════════════════════════════
+
+const ttsState = { isPlaying: false, isPaused: false, isLoading: false };
+
+function setSpeed(s) {
+  audioApp.playbackSpeed = s;
+  document.querySelectorAll('.btn-speed').forEach(b => b.classList.remove('active'));
+  document.getElementById('sp-' + s.toFixed(1)).classList.add('active');
+  if (audioApp.currentAudio) audioApp.currentAudio.playbackRate = s;
+  if (window._speechSynth) window._speechSynth.rate = s;
+}
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function updateProgress() {
+  const audio = audioApp.currentAudio;
+  if (!audio || !audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('audio-progress-fill').style.width = pct + '%';
+  document.getElementById('audio-time-cur').textContent   = fmtTime(audio.currentTime);
+  document.getElementById('audio-time-total').textContent = fmtTime(audio.duration);
+}
+
+function seekAudio(e) {
+  const audio = audioApp.currentAudio;
+  if (!audio || !audio.duration) return;
+  const bar = document.getElementById('audio-progress-bar');
+  const rect = bar.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  audio.currentTime = ratio * audio.duration;
+}
+
+function showPlayerControls(show) {
+  document.getElementById('audio-progress-wrap').style.display = show ? 'block' : 'none';
+  document.getElementById('btn-stop-tts').style.display = show ? 'inline-flex' : 'none';
+}
+
+function resetPlayerUI() {
+  ttsState.isPlaying = false;
+  ttsState.isPaused  = false;
+  ttsState.isLoading = false;
+  const btn = document.getElementById('btn-play-tts');
+  btn.textContent = '▶ Play Audio';
+  btn.disabled = false;
+  showPlayerControls(false);
+  document.getElementById('audio-progress-fill').style.width = '0%';
+  document.getElementById('audio-time-cur').textContent   = '0:00';
+  document.getElementById('audio-time-total').textContent = '0:00';
+}
+
+function stopAudio() {
+  if (audioApp.currentAudio) {
+    audioApp.currentAudio.pause();
+    audioApp.currentAudio.currentTime = 0;
+    audioApp.currentAudio = null;
+  }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (audioApp.ttsBlobUrl) { URL.revokeObjectURL(audioApp.ttsBlobUrl); audioApp.ttsBlobUrl = null; }
+  resetPlayerUI();
+}
+
+async function togglePlayPause() {
+  if (ttsState.isLoading) return;
+
+  // Currently playing → PAUSE
+  if (ttsState.isPlaying && !ttsState.isPaused) {
+    if (audioApp.currentAudio) {
+      audioApp.currentAudio.pause();
+    } else if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+    }
+    ttsState.isPaused  = true;
+    ttsState.isPlaying = false;
+    document.getElementById('btn-play-tts').textContent = '▶ Resume';
+    return;
+  }
+
+  // Currently paused → RESUME
+  if (ttsState.isPaused) {
+    if (audioApp.currentAudio) {
+      audioApp.currentAudio.play().catch(() => {});
+    } else if (window.speechSynthesis && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+    ttsState.isPaused  = false;
+    ttsState.isPlaying = true;
+    document.getElementById('btn-play-tts').textContent = '⏸ Pause';
+    return;
+  }
+
+  // Idle → START
+  await playTTS();
+}
+
+async function playTTS() {
+  if (!activeTextId) return;
+  const t = texts.find(x => String(x.id) === String(activeTextId));
+  if (!t) return;
+  const btn = document.getElementById('btn-play-tts');
+  const engine = localStorage.getItem('tts_engine') || 'gemini';
+
+  stopAudio(); // reset everything first
+
+  ttsState.isLoading = true;
+  btn.disabled = true;
+  btn.textContent = '⏳ Loading...';
+
+  if (engine === 'gemini') {
+    const key = localStorage.getItem('gemini_api_key') || '';
+    if (!key) { resetPlayerUI(); showModal('Please add your Google AI Studio API key in ⚙ Settings.\nGet a free key at aistudio.google.com'); return; }
+    await playGeminiTTS(t.body, key, btn);
+  } else if (engine === 'elevenlabs') {
+    const key = localStorage.getItem('el_api_key') || '';
+    if (!key) { resetPlayerUI(); showModal('Please add your ElevenLabs API key in ⚙ Settings.'); return; }
+    await playElevenLabs(t.body, key, btn);
+  } else {
+    await playWebSpeech(t.body, btn);
+  }
+}
+
+// ── Google AI Studio (Gemini) TTS ──
+// Gemini TTS has a ~5000 character input limit per request
+const GEMINI_TTS_CHAR_LIMIT = 4800;
+
+async function playGeminiTTS(text, apiKey, btn) {
+  btn.disabled = true;
+  btn.textContent = '⏳ Loading...';
+
+  // Warn if text is very long — Gemini API has limits
+  if (text.length > GEMINI_TTS_CHAR_LIMIT) {
+    const truncated = text.slice(0, GEMINI_TTS_CHAR_LIMIT);
+    const lastSpace = truncated.lastIndexOf(' ');
+    text = truncated.slice(0, lastSpace > 0 ? lastSpace : GEMINI_TTS_CHAR_LIMIT);
+    btn.textContent = '⏳ Loading (trimmed)...';
+  }
+
+  // Voice name is stored directly as the API value (e.g. "aoede", "charon", "fenrir")
+  const voiceName = localStorage.getItem('gemini_voice_id') || 'Kore';
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-tts-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Say the following: ' + text }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: voiceName }
+              }
+            }
+          }
+        })
+      }
+    );
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+
+    // Extract audio from response
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const audioPart = parts?.find(p => p.inlineData?.mimeType?.startsWith('audio/'));
+    if (!audioPart) throw new Error('No audio in response. The voice name may be unsupported.');
+
+    const mimeType = audioPart.inlineData.mimeType; // e.g. "audio/L16;codec=pcm;rate=24000"
+    const b64 = audioPart.inlineData.data;
+
+    const binary = atob(b64);
+    const pcmBytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) pcmBytes[i] = binary.charCodeAt(i);
+
+    // Gemini 3.x TTS returns raw PCM (L16 @ 24kHz). Wrap in a WAV container so
+    // the browser's <audio> element can play it without any external library.
+    const sampleRate = 24000;
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const dataLen = pcmBytes.length;
+    const wavBuffer = new ArrayBuffer(44 + dataLen);
+    const view = new DataView(wavBuffer);
+    const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataLen, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * numChannels * bitsPerSample / 8, true);
+    view.setUint16(32, numChannels * bitsPerSample / 8, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataLen, true);
+    new Uint8Array(wavBuffer, 44).set(pcmBytes);
+
+    const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+    const url  = URL.createObjectURL(blob);
+
+    if (audioApp.ttsBlobUrl) URL.revokeObjectURL(audioApp.ttsBlobUrl);
+    audioApp.ttsBlobUrl = url;
+
+    const audio = new Audio(url);
+    audio.playbackRate = audioApp.playbackSpeed;
+    audioApp.currentAudio = audio;
+
+    // Reset button state in all exit paths
+    const resetBtn = () => resetPlayerUI();
+
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.onended = () => {
+      resetBtn();
+      URL.revokeObjectURL(url);
+      audioApp.ttsBlobUrl = null;
+      audioApp.currentAudio = null;
+    };
+    audio.onerror = () => {
+      resetBtn();
+      showModal('Audio playback error. The audio format may not be supported in this browser.');
+    };
+
+    // play() returns a Promise — catch autoplay policy rejections
+    ttsState.isLoading = false;
+    btn.disabled = false;
+    try {
+      await audio.play();
+      ttsState.isPlaying = true;
+      ttsState.isPaused  = false;
+      btn.textContent = '⏸ Pause';
+      showPlayerControls(true);
+    } catch(playErr) {
+      // Audio is ready but autoplay was blocked — keep audio object alive
+      // so next click resumes instead of re-fetching from API
+      ttsState.isPlaying = false;
+      ttsState.isPaused  = true;
+      btn.textContent = '▶ Play Audio';
+      showPlayerControls(false);
+    }
+
+  } catch(e) {
+    resetPlayerUI();
+    console.error('Gemini TTS error:', e);
+    showModal(`Gemini TTS error: ${e.message}\n\nCheck your API key in Settings.`);
+  }
+}
+
+// ── ElevenLabs TTS ──
+async function playElevenLabs(text, apiKey, btn) {
+  const voiceId = localStorage.getItem('el_voice_id') || '21m00Tcm4TlvDq8ikWAM';
+
+  try {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'xi-api-key': apiKey },
+      body: JSON.stringify({
+        text,
+        model_id: 'eleven_monolingual_v1',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    if (audioApp.ttsBlobUrl) URL.revokeObjectURL(audioApp.ttsBlobUrl);
+    audioApp.ttsBlobUrl = url;
+    const audio = new Audio(url);
+    audio.playbackRate = audioApp.playbackSpeed;
+    audioApp.currentAudio = audio;
+    audio.addEventListener('timeupdate', updateProgress);
+    audio.onended = () => { resetPlayerUI(); URL.revokeObjectURL(url); audioApp.ttsBlobUrl = null; audioApp.currentAudio = null; };
+    audio.onerror = () => { resetPlayerUI(); showModal('Audio playback error.'); };
+    try {
+      ttsState.isLoading = false;
+      ttsState.isPlaying = true;
+      ttsState.isPaused  = false;
+      btn.textContent = '⏸ Pause';
+      btn.disabled = false;
+      showPlayerControls(true);
+      await audio.play();
+    } catch(playErr) {
+      resetPlayerUI();
+      showModal('Autoplay blocked. Click Play Audio again.');
+    }
+  } catch(e) {
+    resetPlayerUI();
+    showModal('ElevenLabs error: ' + e.message);
+  }
+}
+
+function getVoicesAsync() {
+  return new Promise(resolve => {
+    const v = window.speechSynthesis.getVoices();
+    if (v.length) return resolve(v);
+    window.speechSynthesis.onvoiceschanged = () => resolve(window.speechSynthesis.getVoices());
+    setTimeout(() => resolve(window.speechSynthesis.getVoices()), 1500);
+  });
+}
+
+// Populate the browser voice selector in Settings
+async function populateBrowserVoices() {
+  const voices = await getVoicesAsync();
+  const sel = document.getElementById('browser-voice-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Best available (auto) —</option>';
+
+  // Sort: Enhanced/Premium/local first, then others
+  const sorted = [...voices].sort((a, b) => {
+    const scoreV = v => {
+      let s = 0;
+      if (v.lang.startsWith('en')) s += 100;
+      if (v.lang === 'en-US') s += 50;
+      if (/enhanced|premium|siri/i.test(v.name)) s += 80;
+      if (v.localService) s += 30;
+      return s;
+    };
+    return scoreV(b) - scoreV(a);
+  });
+
+  sorted.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    const tag = [];
+    if (/enhanced/i.test(v.name)) tag.push('Enhanced');
+    if (/premium/i.test(v.name)) tag.push('Premium');
+    if (v.localService) tag.push('Local');
+    opt.textContent = `${v.name} (${v.lang})${tag.length ? ' — ' + tag.join(', ') : ''}`;
+    sel.appendChild(opt);
+  });
+
+  // Restore saved preference
+  const saved = localStorage.getItem('browser_voice_name');
+  if (saved) sel.value = saved;
+}
+
+async function playWebSpeech(text, btn) {
+  if (!window.speechSynthesis) { resetPlayerUI(); showModal('Text-to-speech not supported in this browser.'); return; }
+  window.speechSynthesis.cancel();
+
+  const voices = await getVoicesAsync();
+  const savedVoiceName = localStorage.getItem('browser_voice_name');
+  let chosen = savedVoiceName ? voices.find(v => v.name === savedVoiceName) : null;
+
+  if (!chosen) {
+    chosen = voices.find(v => v.lang === 'en-US' && /enhanced/i.test(v.name))
+      || voices.find(v => v.lang === 'en-US' && /premium/i.test(v.name))
+      || voices.find(v => v.lang === 'en-US' && v.localService)
+      || voices.find(v => v.lang === 'en-GB' && /enhanced|premium/i.test(v.name))
+      || voices.find(v => v.lang.startsWith('en') && v.localService)
+      || voices.find(v => v.lang.startsWith('en'))
+      || voices[0];
+  }
+
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang  = chosen ? chosen.lang : 'en-US';
+  utt.voice = chosen || null;
+  utt.rate  = audioApp.playbackSpeed * 0.92;
+  utt.pitch = 1.0;
+
+  window._speechSynth = utt;
+  ttsState.isLoading = false;
+  ttsState.isPlaying = true;
+  ttsState.isPaused  = false;
+  btn.textContent = '⏸ Pause';
+  btn.disabled = false;
+  // Web Speech has no duration — hide progress bar
+  showPlayerControls(false);
+  document.getElementById('btn-stop-tts').style.display = 'inline-flex';
+
+  utt.onend   = () => resetPlayerUI();
+  utt.onerror = e => { console.warn('TTS error:', e); resetPlayerUI(); };
+  window.speechSynthesis.speak(utt);
+}
+
+// ══════════════════════════════════════════
+// RECORDING
+// ══════════════════════════════════════════
+function toggleRecording() {
+  const btn = document.getElementById('btn-record');
+  const player = document.getElementById('dicto-audio-player');
+
+  if (!audioApp.isRecording) {
+    if (audioApp.recBlobUrl) { URL.revokeObjectURL(audioApp.recBlobUrl); audioApp.recBlobUrl = null; }
+    player.removeAttribute('src'); player.style.display = 'none';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      audioApp.recorder = new MediaRecorder(stream);
+      audioApp.chunks = [];
+      audioApp.recorder.ondataavailable = e => audioApp.chunks.push(e.data);
+      audioApp.recorder.onstop = () => {
+        const blob = new Blob(audioApp.chunks, { type: audioApp.recorder.mimeType || 'audio/webm' });
+        audioApp.recBlobUrl = URL.createObjectURL(blob);
+        player.src = audioApp.recBlobUrl; player.style.display = 'block';
+        stream.getTracks().forEach(t => t.stop());
+      };
+      audioApp.recorder.start();
+      audioApp.isRecording = true;
+      btn.textContent = '⏹ Stop Recording';
+    }).catch(() => showModal('Microphone access denied. Allow microphone permissions in your browser.'));
+  } else {
+    if (audioApp.recorder && audioApp.recorder.state !== 'inactive') audioApp.recorder.stop();
+    audioApp.isRecording = false;
+    btn.textContent = '🎙 Record Again';
+  }
+}
+
+// ══════════════════════════════════════════
+// OFFLINE FEEDBACK (Compare tab)
+// ══════════════════════════════════════════
+function getOfflineFeedback() {
+  if (!activeTextId) return;
+  const t = texts.find(x => String(x.id) === String(activeTextId));
+  if (!t) return;
+  const userText = document.getElementById('rewrite-area').value.trim();
+  if (!userText) { showModal('Please write your reconstruction in Step 3 first.'); return; }
+
+  const original = t.body;
+  const body = document.getElementById('ai-feedback-body');
+  const btn = document.getElementById('ai-feedback-btn');
+  btn.disabled = true; body.textContent = 'Analyzing...';
+
+  setTimeout(() => {
+    const report = analyzeTexts(original, userText);
+    body.innerHTML = report;
+    document.getElementById('practice-again-row').style.display = 'flex';
+    btn.disabled = false;
+  }, 400);
+}
+
+function analyzeTexts(original, userText) {
+  const oWords = tokenize(original);
+  const uWords = tokenize(userText);
+  const oSent = splitSentences(original);
+  const uSent = splitSentences(userText);
+
+  // Copy-paste detection: normalize whitespace and compare
+  const normalize = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+  const isCopied = normalize(userText) === normalize(original);
+
+  // Word overlap
+  const oSet = new Set(oWords.map(w => w.toLowerCase()));
+  const uSet = new Set(uWords.map(w => w.toLowerCase()));
+  const overlap = [...oSet].filter(w => uSet.has(w)).length;
+  const vocabScore = Math.round((overlap / Math.max(oSet.size, 1)) * 100);
+
+  // Length comparison
+  const lenDiff = uWords.length - oWords.length;
+  const lenNote = lenDiff === 0 ? 'Same length as original.'
+    : lenDiff > 0 ? `Your version is ${lenDiff} word(s) longer.`
+    : `Your version is ${Math.abs(lenDiff)} word(s) shorter.`;
+
+  // Sentence count
+  const sentNote = uSent.length === oSent.length
+    ? `Both have ${oSent.length} sentence(s).`
+    : `Original: ${oSent.length} sentence(s) · Yours: ${uSent.length} sentence(s).`;
+
+  // Key words missed — escaped before use in HTML
+  const keyMissed = oWords
+    .filter(w => w.length > 5 && !uSet.has(w.toLowerCase()))
+    .slice(0, 8)
+    .map(escapeHTML);
+
+  // Grammar checks (simple heuristics)
+  const grammarIssues = [];
+  if (/\bi\b/.test(userText)) grammarIssues.push('"i" should be capitalized → <code>I</code>');
+  if (/,and|,but|,or/.test(userText.toLowerCase())) grammarIssues.push('Missing space after comma before conjunction.');
+  if (/[a-z]\.[A-Z]/.test(userText)) grammarIssues.push('Missing space after period.');
+  if (/ {2,}/.test(userText)) grammarIssues.push('Extra spaces found in your text.');
+  if (/\b(although|because|since|while)\b.*\./i.test(userText) && uSent.length < 2)
+    grammarIssues.push('Subordinating conjunction used — make sure the dependent clause is attached to a main clause.');
+
+  // Connectors check — escaped before use in HTML
+  const connectors = ['although','however','therefore','moreover','furthermore','consequently','nevertheless','whereas','since','because','despite','in addition','as a result'];
+  const oConnectors = connectors.filter(c => original.toLowerCase().includes(c));
+  const uConnectors = connectors.filter(c => userText.toLowerCase().includes(c));
+  const missedConnectors = oConnectors.filter(c => !uConnectors.includes(c));
+
+  // Build score (rough) — zero if copied
+  let score = isCopied ? 0 : vocabScore;
+  if (!isCopied && grammarIssues.length === 0) score = Math.min(100, score + 8);
+  if (!isCopied && missedConnectors.length === 0 && oConnectors.length > 0) score = Math.min(100, score + 7);
+  score = isCopied ? 0 : Math.max(10, score);
+
+  let html = '';
+
+  if (isCopied) {
+    html += `<div style="background:rgba(140,61,61,0.08);border:1px solid rgba(140,61,61,0.2);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;color:var(--red);font-weight:700;font-size:13px;">
+      ⚠ Your version is identical to the original. Try reconstructing from your notes without looking at the source text.
+    </div>`;
+    return html;
+  }
+
+  html += `<div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+    <span class="score-badge">Score: ${score}/100</span>
+    <span style="font-size:12px;color:var(--text3);">Based on vocabulary overlap, grammar, and structure</span>
+  </div>`;
+
+  html += `<table class="analysis-table">
+    <tr><th>Vocabulary match</th><td>${vocabScore}% of key words from original used</td></tr>
+    <tr><th>Word count</th><td>${uWords.length} words &mdash; ${escapeHTML(lenNote)}</td></tr>
+    <tr><th>Sentences</th><td>${escapeHTML(sentNote)}</td></tr>
+  </table>`;
+
+  if (grammarIssues.length > 0) {
+    html += `<div class="report-section-title">Grammar Notices</div><ul class="adv-list">`;
+    grammarIssues.forEach(i => { html += `<li>${i}</li>`; });
+    html += `</ul>`;
+  } else {
+    html += `<div class="report-section-title">Grammar</div><div class="style-tip">✓ No obvious grammar issues detected. Well done!</div>`;
+  }
+
+  if (keyMissed.length > 0) {
+    html += `<div class="report-section-title">Key Words You Missed</div>
+      <div class="ai-body" style="margin-bottom:0;">These content words from the original were not found in your version:
+        <span style="font-family:var(--mono);color:var(--blue);font-size:12px;display:block;margin-top:8px;">${keyMissed.join(' · ')}</span>
+      </div>`;
+  }
+
+  if (missedConnectors.length > 0) {
+    html += `<div class="report-section-title">Connectors &amp; Discourse Markers</div>
+      <div class="style-tip">The original used: <strong>${oConnectors.map(escapeHTML).join(', ')}</strong><br>
+      Your version missed: <strong>${missedConnectors.map(escapeHTML).join(', ')}</strong><br>
+      Try incorporating these for richer cohesion.</div>`;
+  } else if (uConnectors.length > 0) {
+    html += `<div class="report-section-title">Connectors</div>
+      <div class="style-tip">✓ Good use of connectors: <strong>${uConnectors.map(escapeHTML).join(', ')}</strong></div>`;
+  }
+
+  return html;
+}
+
+function tokenize(text) {
+  return text.replace(/[^a-zA-Z\s'-]/g, '').split(/\s+/).filter(w => w.length > 1);
+}
+function splitSentences(text) {
+  return text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 2);
+}
+
+// ══════════════════════════════════════════
+// OFFLINE DISSECTION
+// ══════════════════════════════════════════
+function updateCharCounter() {
+  const val = document.getElementById('dissect-in').value;
+  document.getElementById('char-count').textContent = val.length;
+}
+
+function dissectOffline() {
+  const sentence = document.getElementById('dissect-in').value.trim().slice(0, 500);
+  if (!sentence) return;
+
+  const loading = document.getElementById('dissect-loading');
+  const report = document.getElementById('dissect-report');
+  const content = document.getElementById('report-content');
+  const btn = document.getElementById('dissect-btn');
+
+  btn.disabled = true;
+  loading.style.display = 'block';
+  report.style.display = 'none';
+
+  setTimeout(() => {
+    content.innerHTML = buildDissection(sentence);
+    report.style.display = 'block';
+    loading.style.display = 'none';
+    btn.disabled = false;
+  }, 500);
+}
+
+function buildDissection(sentence) {
+  const words = sentence.trim().split(/\s+/);
+  const lower = sentence.toLowerCase();
+
+  // ── Sentence type
+  let sentType = 'Declarative (statement)';
+  if (sentence.trim().endsWith('?')) sentType = 'Interrogative (question)';
+  else if (sentence.trim().endsWith('!')) sentType = 'Exclamatory';
+  else if (/^(do|does|did|is|are|was|were|have|has|had|will|would|can|could|should|shall|may|might|must)\b/i.test(sentence)) sentType = 'Interrogative (yes/no question)';
+  else if (/^(what|who|where|when|why|how)\b/i.test(sentence)) sentType = 'Interrogative (wh-question)';
+
+  // ── Clause structure — use \b word boundaries to avoid false positives
+  let clauseType = 'Simple (one independent clause)';
+  const coordConj = ['and','but','or','nor','for','yet','so'];
+  const subConj = ['although','because','whereas','unless','until','even though','as long as','provided that','so that','in order that','while','when','if','after','before','though','as'];
+  const hasCoord = coordConj.some(c => new RegExp('\\b' + c + '\\b').test(lower));
+  // Use \b boundaries to avoid matching "since" inside "sincerely", etc.
+  const hasSub = subConj.some(c => new RegExp('\\b' + c.replace(/\s+/g, '\\s+') + '\\b').test(lower));
+  if (hasCoord && hasSub) clauseType = 'Complex-Compound (multiple clause types)';
+  else if (hasSub) clauseType = 'Complex (independent + dependent clause)';
+  else if (hasCoord) clauseType = 'Compound (two independent clauses joined)';
+
+  // ── Tense detection — ORDER MATTERS: specific patterns first
+  let tense = 'Present Simple';
+  // Continuous forms first (before simple past/present which would match aux verbs)
+  if (/\b(was|were)\s+\w+ing\b/.test(lower))                                    tense = 'Past Continuous';
+  else if (/\b(is|are|am)\s+\w+ing\b/.test(lower))                              tense = 'Present Continuous';
+  // Perfect continuous
+  else if (/\b(has|have)\s+been\s+\w+ing\b/.test(lower))                        tense = 'Present Perfect Continuous';
+  else if (/\bhad\s+been\s+\w+ing\b/.test(lower))                               tense = 'Past Perfect Continuous';
+  // Perfect simple
+  else if (/\bhad\s+(\w+ed|\w+en|been)\b/.test(lower))                          tense = 'Past Perfect';
+  else if (/\b(has|have)\s+(\w+ed|\w+en|been)\b/.test(lower))                   tense = 'Present Perfect';
+  // Future
+  else if (/\bwill\s+be\s+\w+ing\b/.test(lower))                                tense = 'Future Continuous';
+  else if (/\b(will|shall)\s+\w+\b/.test(lower))                                tense = 'Future Simple';
+  // Passive (before simple past — "was written" is passive, not past simple)
+  else if (/\b(is|are|was|were|been|be)\s+\w+(ed|en)\b/.test(lower))           tense = 'Passive Voice';
+  // Modal
+  else if (/\b(would|could|should|might|may|can|must)\b/.test(lower))           tense = 'Modal';
+  // Simple past — irregular verbs
+  else if (/\b(was|were|did|went|came|made|took|said|got|gave|found|knew|thought|left|kept|began|showed|felt|became|brought|told|meant|set|paid|led|ran|read|put|sat|stood|lost|cut|let|sent|built|fell|held|lay|won|heard|drove|wrote|saw|grew|threw|drew|flew|chose|broke|spoke|wore|bore|swore|tore|chose)\b/.test(lower)) tense = 'Past Simple';
+  // Regular past — ends in -ed
+  else if (/\b\w+ed\b/.test(lower) && !/\b(need|seed|deed|feed|freed|greed|speed|breed|creed|indeed|proceed|agreed)\b/.test(lower)) tense = 'Past Simple';
+
+  // ── Voice
+  let voice = 'Active';
+  if (/\b(is|are|was|were|been|be)\s+\w+(ed|en)\b/.test(lower)) voice = 'Passive';
+
+  // ── Negation
+  const isNeg = /\b(not|n't|never|no\b|nobody|nothing|neither|nor|barely|scarcely|hardly)\b/.test(lower);
+
+  // ── Key words (stop-words filtered)
+  const stopWords = new Set(['the','a','an','in','on','at','of','to','for','with','by','from','as','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','must','shall','that','this','these','those','it','its','he','she','they','we','you','i','and','but','or','if','when','then','so','yet','not','no','all','any','each','some','such','both','just','even','also','very','more','most','than','there','here','which','who','what','how','why','where']);
+  const keywords = words.filter(w => {
+    const clean = w.toLowerCase().replace(/[^a-z]/g, '');
+    return clean.length > 2 && !stopWords.has(clean);
+  });
+
+  // ── Advanced patterns — ALL user-derived strings escaped
+  const patterns = [];
+  if (hasSub) {
+    const foundRaw = subConj.find(c => new RegExp('\\b' + c.replace(/\s+/g, '\\s+') + '\\b').test(lower));
+    if (foundRaw) patterns.push(`<strong>Subordinating conjunction</strong> — "<code>${escapeHTML(foundRaw)}</code>" introduces a dependent clause`);
+  }
+  if (/\bnot only\b/.test(lower) && /\bbut also\b/.test(lower))
+    patterns.push('<strong>Correlative conjunction</strong> — "not only...but also" for emphasis');
+  if (/\b\w+,\s*\w+,\s*(and|or)\s+\w+/.test(lower))
+    patterns.push('<strong>Serial (Oxford) comma list</strong> — three or more parallel items');
+  const conjAdvMatch = lower.match(/\b(however|therefore|moreover|furthermore|consequently|nevertheless|thus|hence)\b/);
+  if (conjAdvMatch)
+    patterns.push(`<strong>Conjunctive adverb</strong> — "<code>${escapeHTML(conjAdvMatch[0])}</code>" connects ideas between clauses`);
+  if (/\b\w+ing\b/.test(lower) && !/\b(is|are|was|were|am)\s+\w+ing/.test(lower))
+    patterns.push('<strong>Participial / gerund phrase</strong> — -ing form used as modifier or noun');
+  if (/,\s+\w+ing\b/.test(lower))
+    patterns.push('<strong>Reduced relative clause</strong> — participial modifier after comma');
+  if (voice === 'Passive')
+    patterns.push('<strong>Passive construction</strong> — subject receives the action rather than performing it');
+  const mwpMatch = lower.match(/\b(the fact that|in order to|so as to|due to|in spite of|as a result of|with regard to|in terms of)\b/);
+  if (mwpMatch)
+    patterns.push(`<strong>Multi-word phrase</strong> — "<code>${escapeHTML(mwpMatch[0])}</code>" acts as a single connective unit`);
+  if (/\bit\s+(is|was|seems|appears)\s+(clear|obvious|important|evident|likely|unlikely|possible|impossible|true|false)\s+that\b/.test(lower))
+    patterns.push('<strong>Extraposition (it-cleft)</strong> — "It is [adj] that..." shifts emphasis to the complement clause');
+  if (/\bwhat\s+\w+.*\s+is\b/.test(lower) || /\bit\s+is\s+\w+\s+that\b/.test(lower))
+    patterns.push('<strong>Cleft sentence</strong> — used to foreground a specific element for emphasis');
+
+  let html = `<table class="analysis-table">
+    <tr><th>Sentence type</th><td>${escapeHTML(sentType)}</td></tr>
+    <tr><th>Clause structure</th><td>${escapeHTML(clauseType)}</td></tr>
+    <tr><th>Tense / Form</th><td>${escapeHTML(tense)}</td></tr>
+    <tr><th>Voice</th><td>${escapeHTML(voice)}</td></tr>
+    <tr><th>Negation</th><td>${isNeg ? '✓ Yes — negative construction' : '✗ No — affirmative'}</td></tr>
+    <tr><th>Word count</th><td>${words.length} word${words.length !== 1 ? 's' : ''}, ${sentence.split(/[.!?]+/).filter(s => s.trim()).length} sentence(s)</td></tr>
+  </table>`;
+
+  if (keywords.length > 0) {
+    html += `<div class="report-section-title">Content Words</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--blue);line-height:2;padding:10px 14px;background:rgba(61,107,140,0.05);border-radius:8px;border:1px solid rgba(61,107,140,0.1);">
+        ${keywords.map(w => `<span style="background:rgba(61,107,140,0.12);border-radius:4px;padding:2px 7px;margin:2px;display:inline-block;">${escapeHTML(w)}</span>`).join('')}
+      </div>`;
+  }
+
+  if (patterns.length > 0) {
+    html += `<div class="report-section-title">Advanced Patterns Detected</div><ul class="adv-list">`;
+    patterns.forEach(p => { html += `<li>${p}</li>`; });
+    html += `</ul>`;
+  } else {
+    html += `<div class="report-section-title">Patterns</div>
+      <div class="style-tip">This sentence uses a straightforward structure — great for practicing basic sentence architecture.</div>`;
+  }
+
+  html += `<div class="report-section-title">Writer's Tip</div>`;
+  if (clauseType.includes('Simple')) {
+    html += `<div class="style-tip">This is a simple sentence. To add complexity, try connecting it with a subordinating conjunction like <em>"although"</em>, <em>"because"</em>, or <em>"while"</em>.</div>`;
+  } else if (clauseType.includes('Complex-Compound')) {
+    html += `<div class="style-tip">Complex-compound sentences show advanced control. Make sure each independent clause can stand alone, and that subordinate clauses are clearly attached.</div>`;
+  } else if (clauseType.includes('Complex')) {
+    html += `<div class="style-tip">Good use of a complex sentence! Ensure the main clause can stand alone — it should make complete sense without the dependent clause.</div>`;
+  } else {
+    html += `<div class="style-tip">Compound sentences work well for showing parallel or contrasting ideas. For more variety, try replacing the coordinating conjunction with a subordinating one.</div>`;
+  }
+
+  return html;
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function showModal(m, type = 'alert', cb = null) {
+  document.getElementById('modal-message').textContent = m;
+  document.getElementById('modal-btn-cancel').style.display = type === 'confirm' ? 'block' : 'none';
+  modalConfirmCallback = cb;
+  document.getElementById('custom-modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('custom-modal').classList.remove('active');
+  modalConfirmCallback = null;
+}
+function confirmModal() {
+  if (modalConfirmCallback) modalConfirmCallback();
+  closeModal();
+}
+function escapeHTML(str) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(String(str)));
+  return d.innerHTML;
+}
+
+// ── Boot ──
+document.addEventListener('DOMContentLoaded', init);
+
+// ══════════════════════════════════════════
+// PWA — Manifest + Service Worker + Install
+// ══════════════════════════════════════════
+
+// ── 1. Inject manifest dynamically (works from file:// and any origin)
+(function injectManifest() {
+  const manifest = {
+    name: 'Writing Leap Pro',
+    short_name: 'Writing Leap',
+    description: 'English writing & listening trainer with Dictogloss and Smart Dissection.',
+    start_url: '.',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#f5f2ed',
+    theme_color: '#b5813a',
+    categories: ['education', 'productivity'],
+    icons: [
+      {
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23b5813a'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' font-family='serif'%3E%E2%9C%8D%3C/text%3E%3C/svg%3E",
+        sizes: '512x512',
+        type: 'image/svg+xml',
+        purpose: 'any maskable'
+      }
+    ],
+    screenshots: [],
+    shortcuts: []
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const url  = URL.createObjectURL(blob);
+  document.getElementById('pwa-manifest').href = url;
+})();
+
+// ── 2. Service Worker
+(function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+
+  // blob: URL SW registration works in real browsers (file://, http://, https://).
+  // The error seen earlier was from Claude's sandboxed artifact viewer which uses
+  // a custom "blob-request://" protocol — not a real browser environment.
+  // In Chrome/Safari/Firefox opened normally, this works correctly.
+  const swEl = document.getElementById('sw-source');
+  if (!swEl) return;
+
+  window.addEventListener('load', () => {
+    try {
+      const blob = new Blob([swEl.textContent], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl)
+        .then(reg => {
+          console.log('[PWA] ✅ Service Worker registered');
+          reg.addEventListener('updatefound', () => console.log('[PWA] Update available'));
+        })
+        .catch(err => console.info('[PWA] SW unavailable in this environment:', err.message));
+    } catch(e) {
+      console.info('[PWA] SW setup skipped:', e.message);
+    }
+  });
+})();
+
+// ── 3. Install prompt
+let _deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _deferredInstallPrompt = e;
+  const btn = document.getElementById('btn-install');
+  if (btn) btn.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  _deferredInstallPrompt = null;
+  const btn = document.getElementById('btn-install');
+  if (btn) btn.style.display = 'none';
+  console.log('[PWA] App installed.');
+});
+
+async function installPWA() {
+  if (!_deferredInstallPrompt) {
+    showModal('To install:\n• Chrome/Edge: menu (⋮) → "Install Writing Leap"\n• Safari iOS: Share → "Add to Home Screen"');
+    return;
+  }
+  _deferredInstallPrompt.prompt();
+  const { outcome } = await _deferredInstallPrompt.userChoice;
+  if (outcome === 'accepted') document.getElementById('btn-install').style.display = 'none';
+  _deferredInstallPrompt = null;
+}
+</script>
+
+<!-- ══ Service Worker source ══
+     type="text/sw" prevents the browser from executing this as JS.
+     The registerSW() function above reads .textContent and registers it as a Blob. -->
+<script id="sw-source" type="text/sw">
+const CACHE = 'wl-v4';
+const API_HOSTS = [
+  'generativelanguage.googleapis.com',
+  'api.elevenlabs.io'
+];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  // Pre-cache nothing on install — we populate dynamically on first fetch
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return; // only cache GET
+
+  const url = new URL(req.url);
+
+  // TTS/AI APIs — always network, never cache
+  if (API_HOSTS.some(h => url.hostname.includes(h))) {
+    e.respondWith(fetch(req));
+    return;
+  }
+
+  // Stale-while-revalidate: serve cache immediately, update in background
+  e.respondWith(
+    caches.open(CACHE).then(async cache => {
+      const cached = await cache.match(req);
+      const networkPromise = fetch(req).then(res => {
+        if (res.ok) cache.put(req, res.clone());
+        return res;
+      }).catch(() => cached); // offline: return stale
+      return cached || networkPromise;
+    })
+  );
+});
+</script>
+
+</body>
+</html>
